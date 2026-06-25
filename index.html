@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>کنترل قیمت کالا | انبار</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff8a34">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="انبار کاله">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14151a;
+    --surface:#1c1d24;
+    --surface-2:#23242d;
+    --line:#2e2f3a;
+    --line-soft:#23242d;
+    --text:#f2efe9;
+    --text-dim:#9a9890;
+    --text-faint:#65645f;
+    --amber:#ff8a34;
+    --amber-deep:#3a2616;
+    --teal:#2fb7a1;
+    --teal-deep:#16322e;
+    --success:#6fcf6f;
+    --danger:#e2574c;
+    --brand:#4f8ff0;
+    --radius-lg:20px;
+    --radius-md:14px;
+    --radius-sm:10px;
+    --mono:'JetBrains Mono', monospace;
+    --sans:'Vazirmatn', sans-serif;
+
+    --t-soliko:#6fb1e8;   --t-soliko-bg:rgba(111,177,232,0.14);
+    --t-sauce:#e2746a;    --t-sauce-bg:rgba(226,116,106,0.14);
+    --t-pemina:#b48ce0;   --t-pemina-bg:rgba(180,140,224,0.14);
+    --t-other:#9a9890;    --t-other-bg:rgba(154,152,144,0.14);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    background-image:
+      radial-gradient(circle at 12% -10%, rgba(255,138,52,0.07), transparent 45%),
+      radial-gradient(circle at 88% 110%, rgba(47,183,161,0.06), transparent 45%);
+    color:var(--text);
+    font-family:var(--sans);
+    min-height:100vh;
+    padding:18px 16px 60px;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .app{max-width:440px;margin:0 auto;}
+
+  /* letterhead + topbar */
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;}
+  .iconbtn{
+    width:38px;height:38px;border-radius:50%;background:var(--surface);
+    border:1px solid var(--line);color:var(--text-dim);display:flex;align-items:center;
+    justify-content:center;cursor:pointer;flex-shrink:0;transition:border-color .15s,color .15s,transform .08s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .iconbtn:active{transform:scale(0.93);}
+  .iconbtn:hover{border-color:var(--brand);color:var(--brand);}
+  .iconbtn svg{width:18px;height:18px;}
+  .brand{flex:1;text-align:center;}
+  .brand-logo{
+    font-size:24px;font-weight:700;color:var(--brand);letter-spacing:.04em;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .brand-logo .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);}
+  .spacer38{width:38px;flex-shrink:0;}
+  .agency-line{
+    text-align:center;font-size:11.5px;color:var(--text-faint);margin:4px 0 16px;font-weight:500;
+  }
+  .letterhead-divider{border-top:1px dashed var(--line);margin:0 0 18px;}
+
+  .eyebrow{text-align:center;margin-bottom:22px;}
+  .eyebrow .tag{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12px;letter-spacing:.02em;color:var(--amber);
+    background:var(--amber-deep);border:1px solid rgba(255,138,52,0.25);
+    border-radius:999px;padding:5px 14px;margin-bottom:10px;font-weight:600;
+  }
+  .eyebrow h1{font-size:21px;font-weight:700;margin:0 0 4px;}
+  .eyebrow p{font-size:13px;color:var(--text-dim);margin:0;font-weight:400;}
+
+  .ticket{
+    position:relative;
+    background:var(--surface);
+    border-radius:var(--radius-lg);
+    border:1px solid var(--line);
+    padding:22px 20px 20px;
+    box-shadow:0 20px 50px -25px rgba(0,0,0,0.6);
+    margin-bottom:18px;
+  }
+  .perf{
+    display:flex;justify-content:space-between;align-items:center;
+    margin:0 -20px 18px;padding:0 14px;
+  }
+  .perf span{
+    width:9px;height:9px;border-radius:50%;
+    background:var(--bg);box-shadow:inset 0 1px 2px rgba(0,0,0,0.5);
+  }
+
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block;font-size:12px;color:var(--text-dim);margin-bottom:7px;font-weight:500;
+  }
+  .field input{
+    width:100%;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:var(--radius-sm);color:var(--text);font-family:var(--sans);
+    font-size:15px;padding:13px 14px;outline:none;transition:border-color .15s, background .15s;
+  }
+  .field input::placeholder{color:var(--text-faint);}
+  .field input:focus{border-color:var(--amber);background:var(--surface);}
+  .field.price input{
+    font-family:var(--mono);font-size:19px;font-weight:600;letter-spacing:.01em;
+  }
+  .price-wrap{position:relative;}
+  .price-wrap .suffix{
+    position:absolute;left:14px;top:50%;transform:translateY(-50%);
+    font-size:12px;color:var(--text-faint);font-weight:500;pointer-events:none;
+  }
+
+  .row-label{font-size:12px;color:var(--text-dim);margin:18px 0 8px;font-weight:500;}
+
+  .btn-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px;}
+  .pct-btn{
+    background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+    border-radius:var(--radius-sm);padding:13px 4px;font-family:var(--sans);
+    font-size:14px;font-weight:600;cursor:pointer;transition:transform .08s, border-color .15s, background .15s, color .15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .pct-btn:active{transform:scale(0.95);}
+  .pct-btn.active{
+    background:var(--amber-deep);border-color:var(--amber);color:var(--amber);
+  }
+
+  .tag-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px;}
+  .tag-btn{
+    background:var(--surface-2);border:1px solid var(--line);color:var(--text-dim);
+    border-radius:var(--radius-sm);padding:11px 2px;font-family:var(--sans);
+    font-size:12.5px;font-weight:600;cursor:pointer;transition:transform .08s, border-color .15s, background .15s, color .15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .tag-btn:active{transform:scale(0.95);}
+  .tag-btn.active[data-tag="soliko"]{background:var(--t-soliko-bg);border-color:var(--t-soliko);color:var(--t-soliko);}
+  .tag-btn.active[data-tag="sauce"]{background:var(--t-sauce-bg);border-color:var(--t-sauce);color:var(--t-sauce);}
+  .tag-btn.active[data-tag="pemina"]{background:var(--t-pemina-bg);border-color:var(--t-pemina);color:var(--t-pemina);}
+  .tag-btn.active[data-tag="other"]{background:var(--t-other-bg);border-color:var(--t-other);color:var(--t-other);}
+
+  .tax-btn{
+    width:100%;background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+    border-radius:var(--radius-sm);padding:13px 14px;font-family:var(--sans);
+    font-size:14px;font-weight:600;cursor:pointer;transition:transform .08s, border-color .15s, background .15s, color .15s;
+    display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .tax-btn:active{transform:scale(0.97);}
+  .tax-btn.active{background:var(--teal-deep);border-color:var(--teal);color:var(--teal);}
+  .tax-btn .dot{
+    width:18px;height:18px;border-radius:50%;border:2px solid var(--text-faint);
+    display:flex;align-items:center;justify-content:center;transition:border-color .15s, background .15s;
+  }
+  .tax-btn.active .dot{border-color:var(--teal);background:var(--teal);}
+  .tax-btn .dot svg{width:11px;height:11px;display:none;}
+  .tax-btn.active .dot svg{display:block;}
+
+  .divider{border-top:1px dashed var(--line);margin:18px 0;}
+
+  .breakdown{margin-bottom:14px;}
+  .b-row{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-size:13px;color:var(--text-dim);padding:5px 0;
+  }
+  .b-row span:last-child{font-family:var(--mono);color:var(--text);font-size:13px;}
+  .b-row.muted{opacity:.55;}
+
+  .result{
+    background:var(--surface-2);border:1px solid var(--line);
+    border-radius:var(--radius-md);padding:16px 16px 14px;text-align:center;margin-bottom:16px;
+  }
+  .result .label{font-size:12px;color:var(--text-dim);margin-bottom:6px;font-weight:500;}
+  .result .num{
+    font-family:var(--mono);font-size:30px;font-weight:700;color:var(--amber);
+    letter-spacing:.01em;direction:ltr;display:inline-block;
+  }
+  .result .unit{font-size:13px;color:var(--text-dim);margin-right:6px;}
+
+  .actions{display:flex;gap:8px;}
+  .btn-add{
+    flex:1;background:var(--amber);color:#1c1303;border:none;border-radius:var(--radius-sm);
+    padding:14px;font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;
+    transition:transform .08s, filter .15s;-webkit-tap-highlight-color:transparent;
+  }
+  .btn-add:active{transform:scale(0.97);filter:brightness(0.95);}
+  .btn-reset{
+    background:transparent;color:var(--text-dim);border:1px solid var(--line);
+    border-radius:var(--radius-sm);padding:14px 16px;font-family:var(--sans);font-size:14px;
+    font-weight:600;cursor:pointer;transition:transform .08s,border-color .15s;-webkit-tap-highlight-color:transparent;
+  }
+  .btn-reset:active{transform:scale(0.97);}
+
+  .list-panel{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);
+    padding:18px 18px 8px;
+  }
+  .list-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;}
+  .list-head h2{font-size:14px;font-weight:600;margin:0;display:flex;align-items:center;gap:6px;}
+  .list-head .count{font-size:12px;color:var(--text-faint);}
+  .filter-chip{
+    display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    padding:2px 8px;border-radius:999px;cursor:pointer;border:none;
+  }
+  .filter-chip svg{width:10px;height:10px;}
+  .list-sum{font-size:12px;color:var(--text-dim);margin-bottom:12px;}
+  .list-sum b{font-family:var(--mono);color:var(--teal);font-weight:700;}
+
+  .search-wrap{position:relative;margin-bottom:14px;}
+  .search-wrap svg{
+    position:absolute;right:13px;top:50%;transform:translateY(-50%);
+    width:15px;height:15px;color:var(--text-faint);
+  }
+  .search-wrap input{
+    width:100%;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:var(--radius-sm);color:var(--text);font-family:var(--sans);
+    font-size:13.5px;padding:11px 38px 11px 14px;outline:none;transition:border-color .15s;
+  }
+  .search-wrap input::placeholder{color:var(--text-faint);}
+  .search-wrap input:focus{border-color:var(--brand);}
+
+  .empty{
+    text-align:center;color:var(--text-faint);font-size:13px;padding:22px 10px 26px;line-height:1.7;
+  }
+
+  .item-row{
+    display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line-soft);
+  }
+  .item-row:last-child{border-bottom:none;}
+  .item-main{flex:1;min-width:0;}
+  .item-top{display:flex;align-items:center;gap:6px;margin-bottom:3px;}
+  .item-tag{
+    font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;flex-shrink:0;opacity:.9;
+  }
+  .item-tag.t-soliko{background:var(--t-soliko-bg);color:var(--t-soliko);}
+  .item-tag.t-sauce{background:var(--t-sauce-bg);color:var(--t-sauce);}
+  .item-tag.t-pemina{background:var(--t-pemina-bg);color:var(--t-pemina);}
+  .item-tag.t-other{background:var(--t-other-bg);color:var(--t-other);}
+  .item-name{font-size:13.5px;font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .item-meta{font-size:11.5px;color:var(--text-faint);}
+  .item-price{font-family:var(--mono);font-size:14.5px;font-weight:700;color:var(--text);white-space:nowrap;}
+  .item-del{
+    background:transparent;border:none;color:var(--text-faint);cursor:pointer;
+    width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    transition:background .15s,color .15s;flex-shrink:0;
+  }
+  .item-del:hover{background:rgba(226,87,76,0.12);color:var(--danger);}
+
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--success);color:#0b2a0b;font-size:13px;font-weight:700;
+    padding:10px 20px;border-radius:999px;opacity:0;transition:opacity .25s, transform .25s;
+    pointer-events:none;z-index:50;white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .foot-note{text-align:center;font-size:11px;color:var(--text-faint);margin-top:16px;line-height:1.7;}
+
+  .btn-viewlist{
+    width:100%;background:var(--surface);border:1px solid var(--line);color:var(--text);
+    border-radius:var(--radius-lg);padding:15px 18px;font-family:var(--sans);
+    display:flex;align-items:center;justify-content:space-between;cursor:pointer;
+    margin-bottom:18px;transition:border-color .15s,transform .08s;-webkit-tap-highlight-color:transparent;
+  }
+  .btn-viewlist:active{transform:scale(0.98);}
+  .btn-viewlist:hover{border-color:var(--brand);}
+  .btn-viewlist .vl-left{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;}
+  .btn-viewlist svg{width:18px;height:18px;color:var(--text-dim);}
+  .btn-viewlist .vl-count{font-size:12px;color:var(--text-faint);font-family:var(--mono);}
+
+  /* full-page list screen */
+  .list-screen{
+    position:fixed;inset:0;background:var(--bg);z-index:70;
+    transform:translateY(100%);transition:transform .32s cubic-bezier(.4,0,.2,1);
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+  }
+  .list-screen.open{transform:translateY(0);}
+  .ls-topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 16px 10px;max-width:440px;margin:0 auto;
+  }
+  .ls-title{font-size:15px;font-weight:700;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px;}
+  .ls-body{max-width:440px;margin:0 auto;padding:8px 16px 60px;}
+
+  /* drawer */
+  .drawer-overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,0);visibility:hidden;
+    transition:background .25s;z-index:90;
+  }
+  .drawer-overlay.open{background:rgba(0,0,0,0.55);visibility:visible;}
+  .drawer{
+    position:fixed;top:0;right:0;height:100%;width:78%;max-width:300px;
+    background:var(--surface);border-left:1px solid var(--line);
+    transform:translateX(100%);transition:transform .28s ease;
+    z-index:91;padding:20px 18px;overflow-y:auto;
+  }
+  .drawer-overlay.open .drawer{transform:translateX(0);}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+  .drawer-head h3{font-size:15px;font-weight:700;margin:0;}
+  .drawer-list{display:flex;flex-direction:column;gap:6px;}
+  .drawer-item{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);
+    padding:12px 14px;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--text);
+    transition:border-color .15s;-webkit-tap-highlight-color:transparent;
+  }
+  .drawer-item .swatch{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .drawer-item .label{display:flex;align-items:center;gap:8px;flex:1;}
+  .drawer-item .cnt{font-size:11.5px;color:var(--text-faint);font-family:var(--mono);}
+  .drawer-item.active{border-color:var(--brand);}
+  .drawer-item[data-cat="soliko"] .swatch{background:var(--t-soliko);}
+  .drawer-item[data-cat="sauce"] .swatch{background:var(--t-sauce);}
+  .drawer-item[data-cat="pemina"] .swatch{background:var(--t-pemina);}
+  .drawer-item[data-cat="other"] .swatch{background:var(--t-other);}
+  .drawer-item[data-cat="all"] .swatch{background:var(--brand);}
+
+  @media (min-width:600px){
+    body{padding:40px 16px;}
+    .app{max-width:480px;}
+  }
+
+  /* PWA install banner */
+  .install-banner{
+    position:fixed;bottom:0;left:0;right:0;z-index:200;
+    background:var(--surface);border-top:1px solid var(--line);
+    padding:14px 16px;display:none;align-items:center;gap:12px;
+    box-shadow:0 -8px 30px rgba(0,0,0,0.4);
+    max-width:440px;margin:0 auto;
+    border-radius:var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .install-banner.show{display:flex;}
+  .install-banner .ib-icon{
+    width:44px;height:44px;border-radius:12px;background:var(--amber-deep);
+    border:1px solid rgba(255,138,52,0.3);flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .install-banner .ib-icon svg{width:22px;height:22px;color:var(--amber);}
+  .install-banner .ib-text{flex:1;min-width:0;}
+  .install-banner .ib-title{font-size:13px;font-weight:700;margin-bottom:2px;}
+  .install-banner .ib-sub{font-size:11.5px;color:var(--text-dim);}
+  .install-banner .ib-actions{display:flex;gap:8px;flex-shrink:0;}
+  .btn-install{
+    background:var(--amber);color:#1c1303;border:none;
+    border-radius:var(--radius-sm);padding:9px 14px;
+    font-family:var(--sans);font-size:13px;font-weight:700;cursor:pointer;
+    transition:filter .15s,transform .08s;white-space:nowrap;
+  }
+  .btn-install:active{transform:scale(0.96);filter:brightness(0.95);}
+  .btn-dismiss{
+    background:transparent;color:var(--text-faint);border:1px solid var(--line);
+    border-radius:var(--radius-sm);padding:9px 10px;
+    font-family:var(--sans);font-size:13px;cursor:pointer;
+    transition:border-color .15s;white-space:nowrap;
+  }
+  .btn-dismiss:hover{border-color:var(--text-dim);}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <button class="iconbtn" id="menuBtn" aria-label="منوی دسته‌بندی">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="brand">
+      <div class="brand-logo">کاله<span class="dot"></span></div>
+    </div>
+    <div class="spacer38"></div>
+  </div>
+  <div class="agency-line">نمایندگی عزت‌فر قائم‌شهر</div>
+  <div class="letterhead-divider"></div>
+
+  <div class="eyebrow">
+    <div class="tag">انبار · محاسبه قیمت</div>
+    <h1>کنترل قیمت کالا</h1>
+    <p>محاسبه سریع قیمت کالاهای ورودی به انبار</p>
+  </div>
+
+  <div class="ticket">
+    <div class="perf">
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="field">
+      <label for="itemName">نام کالا (اختیاری)</label>
+      <input id="itemName" type="text" placeholder="مثلاً پنیر پیتزا ۱۸۰ گرمی" maxlength="60">
+    </div>
+
+    <div class="field price">
+      <label for="basePrice">قیمت خرید</label>
+      <div class="price-wrap">
+        <input id="basePrice" type="text" inputmode="decimal" placeholder="0">
+        <span class="suffix">ریال</span>
+      </div>
+    </div>
+
+    <div class="row-label">دسته‌بندی کالا</div>
+    <div class="tag-grid" id="tagGrid">
+      <button class="tag-btn" data-tag="soliko">سولیکو</button>
+      <button class="tag-btn" data-tag="sauce">سس</button>
+      <button class="tag-btn" data-tag="pemina">پمینا</button>
+      <button class="tag-btn" data-tag="other">متفرقه</button>
+    </div>
+
+    <div class="row-label">درصد سود</div>
+    <div class="btn-grid" id="marginGrid">
+      <button class="pct-btn" data-margin="12">۱۲٪</button>
+      <button class="pct-btn" data-margin="14">۱۴٪</button>
+      <button class="pct-btn" data-margin="15">۱۵٪</button>
+    </div>
+
+    <div class="row-label">مالیات بر ارزش افزوده</div>
+    <button class="tax-btn" id="taxBtn">
+      <span>افزودن ۱۰٪ مالیات</span>
+      <span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="#0b2a0b" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></span>
+    </button>
+
+    <div class="divider"></div>
+
+    <div class="breakdown" id="breakdown">
+      <div class="b-row"><span>قیمت پایه</span><span id="bBase">0</span></div>
+      <div class="b-row muted" id="bMarginRow" style="display:none;"><span id="bMarginLabel">سود</span><span id="bMargin">0</span></div>
+      <div class="b-row muted" id="bTaxRow" style="display:none;"><span>مالیات (۱۰٪)</span><span id="bTax">0</span></div>
+    </div>
+
+    <div class="result">
+      <div class="label">قیمت نهایی</div>
+      <div><span class="num" id="finalNum">0</span><span class="unit">ریال</span></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-add" id="addBtn">افزودن به فهرست انبار</button>
+      <button class="btn-reset" id="resetBtn">پاک‌سازی</button>
+    </div>
+  </div>
+
+  <button class="btn-viewlist" id="viewListBtn">
+    <span class="vl-left">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h11"/></svg>
+      مشاهده فهرست کالاها
+    </span>
+    <span class="vl-count" id="vlCount">۰ مورد</span>
+  </button>
+
+  <div class="foot-note">فهرست فقط روی همین مرورگر و حساب شما ذخیره می‌شود.</div>
+</div>
+
+<div class="list-screen" id="listScreen">
+  <div class="ls-topbar">
+    <button class="iconbtn" id="lsMenuBtn" aria-label="منوی دسته‌بندی">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="ls-title" id="listTitle">فهرست کالاهای ثبت‌شده</div>
+    <button class="iconbtn" id="lsCloseBtn" aria-label="بستن">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="ls-body">
+    <div class="list-head">
+      <span></span>
+      <span class="count" id="itemCount">۰ مورد</span>
+    </div>
+    <button class="filter-chip" id="filterChip" style="display:none;margin-bottom:10px;">
+      <span id="filterChipLabel"></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="list-sum" id="listSum" style="display:none;">جمع کل: <b id="listSumVal">0</b> ریال</div>
+
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="searchInput" type="text" placeholder="جستجوی کالا...">
+    </div>
+
+    <div id="listBody">
+      <div class="empty" id="emptyState">هنوز کالایی ثبت نشده.<br>اولین قیمت را محاسبه و ثبت کنید.</div>
+    </div>
+  </div>
+</div>
+
+<div class="drawer-overlay" id="drawerOverlay">
+  <div class="drawer">
+    <div class="drawer-head">
+      <h3>دسته‌بندی‌ها</h3>
+      <button class="iconbtn" id="drawerCloseBtn" aria-label="بستن منو" style="width:32px;height:32px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-list" id="drawerList">
+      <div class="drawer-item active" data-cat="all"><span class="label"><span class="swatch"></span>همه کالاها</span><span class="cnt" id="cnt-all">۰</span></div>
+      <div class="drawer-item" data-cat="soliko"><span class="label"><span class="swatch"></span>سولیکو</span><span class="cnt" id="cnt-soliko">۰</span></div>
+      <div class="drawer-item" data-cat="sauce"><span class="label"><span class="swatch"></span>سس</span><span class="cnt" id="cnt-sauce">۰</span></div>
+      <div class="drawer-item" data-cat="pemina"><span class="label"><span class="swatch"></span>پمینا</span><span class="cnt" id="cnt-pemina">۰</span></div>
+      <div class="drawer-item" data-cat="other"><span class="label"><span class="swatch"></span>متفرقه</span><span class="cnt" id="cnt-other">۰</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">ثبت شد</div>
+
+<!-- PWA Install Banner -->
+<div class="install-banner" id="installBanner">
+  <div class="ib-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="3"/>
+      <path d="M12 8v8M8 13l4 4 4-4"/>
+    </svg>
+  </div>
+  <div class="ib-text">
+    <div class="ib-title">نصب اپلیکیشن</div>
+    <div class="ib-sub">کنترل قیمت انبار را روی صفحه اصلی نصب کنید</div>
+  </div>
+  <div class="ib-actions">
+    <button class="btn-install" id="btnInstall">نصب</button>
+    <button class="btn-dismiss" id="btnDismiss">بعداً</button>
+  </div>
+</div>
+
+
+<script>
+(function(){
+  const STORAGE_KEY = 'warehouse_price_list';
+  const TAG_LABELS = { soliko:'سولیکو', sauce:'سس', pemina:'پمینا', other:'متفرقه' };
+
+  const itemNameEl = document.getElementById('itemName');
+  const basePriceEl = document.getElementById('basePrice');
+  const marginGrid = document.getElementById('marginGrid');
+  const tagGrid = document.getElementById('tagGrid');
+  const taxBtn = document.getElementById('taxBtn');
+  const bBase = document.getElementById('bBase');
+  const bMarginRow = document.getElementById('bMarginRow');
+  const bMarginLabel = document.getElementById('bMarginLabel');
+  const bMargin = document.getElementById('bMargin');
+  const bTaxRow = document.getElementById('bTaxRow');
+  const bTax = document.getElementById('bTax');
+  const finalNum = document.getElementById('finalNum');
+  const addBtn = document.getElementById('addBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const listBody = document.getElementById('listBody');
+  const emptyState = document.getElementById('emptyState');
+  const itemCount = document.getElementById('itemCount');
+  const listSum = document.getElementById('listSum');
+  const listSumVal = document.getElementById('listSumVal');
+  const listTitle = document.getElementById('listTitle');
+  const filterChip = document.getElementById('filterChip');
+  const filterChipLabel = document.getElementById('filterChipLabel');
+  const searchInput = document.getElementById('searchInput');
+  const toast = document.getElementById('toast');
+  const menuBtn = document.getElementById('menuBtn');
+  const drawerOverlay = document.getElementById('drawerOverlay');
+  const drawerCloseBtn = document.getElementById('drawerCloseBtn');
+  const drawerList = document.getElementById('drawerList');
+  const viewListBtn = document.getElementById('viewListBtn');
+  const vlCount = document.getElementById('vlCount');
+  const listScreen = document.getElementById('listScreen');
+  const lsMenuBtn = document.getElementById('lsMenuBtn');
+  const lsCloseBtn = document.getElementById('lsCloseBtn');
+
+  let state = { margin: null, tax: false, tag: null };
+  let items = [];
+  let displayedFinal = 0;
+  let currentFilter = 'all';
+  let searchQuery = '';
+
+  function toEnglishDigits(str){
+    const persian = '۰۱۲۳۴۵۶۷۸۹';
+    const arabic = '٠١٢٣٤٥٦٧٨٩';
+    return str.replace(/[۰-۹]/g, d => persian.indexOf(d))
+               .replace(/[٠-٩]/g, d => arabic.indexOf(d));
+  }
+
+  function getRawPrice(){
+    const raw = toEnglishDigits(basePriceEl.value).replace(/[^0-9.]/g, '');
+    return raw ? parseFloat(raw) : 0;
+  }
+
+  function formatNumber(n){
+    n = Math.round(n || 0);
+    return n.toLocaleString('en-US');
+  }
+
+  function formatPersianCount(n){
+    return n.toString().replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  }
+
+  function animateNumber(el, from, to, duration){
+    from = Math.round(from); to = Math.round(to);
+    if (from === to){ el.textContent = formatNumber(to); return; }
+    const start = performance.now();
+    function tick(now){
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const val = from + (to - from) * eased;
+      el.textContent = formatNumber(val);
+      if (t < 1) requestAnimationFrame(tick);
+      else el.textContent = formatNumber(to);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function formatPriceInput(){
+    const raw = getRawPrice();
+    if (!raw){ basePriceEl.value = ''; return; }
+    basePriceEl.value = formatNumber(raw);
+    basePriceEl.setSelectionRange(basePriceEl.value.length, basePriceEl.value.length);
+  }
+
+  function calc(){
+    const base = getRawPrice();
+    const marginPct = state.margin || 0;
+    const marginAmount = base * marginPct / 100;
+    const afterMargin = base + marginAmount;
+    const taxAmount = state.tax ? afterMargin * 0.10 : 0;
+    const final = afterMargin + taxAmount;
+    return { base, marginPct, marginAmount, afterMargin, taxAmount, final };
+  }
+
+  function render(){
+    const c = calc();
+    bBase.textContent = formatNumber(c.base);
+
+    if (c.marginPct > 0){
+      bMarginRow.style.display = 'flex';
+      bMarginLabel.textContent = 'سود (' + formatPersianCount(c.marginPct) + '٪)';
+      bMargin.textContent = '+' + formatNumber(c.marginAmount);
+    } else {
+      bMarginRow.style.display = 'none';
+    }
+
+    if (c.taxAmount > 0){
+      bTaxRow.style.display = 'flex';
+      bTax.textContent = '+' + formatNumber(c.taxAmount);
+    } else {
+      bTaxRow.style.display = 'none';
+    }
+
+    animateNumber(finalNum, displayedFinal, c.final, 280);
+    displayedFinal = c.final;
+  }
+
+  marginGrid.querySelectorAll('.pct-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = parseInt(btn.dataset.margin, 10);
+      state.margin = (state.margin === val) ? null : val;
+      marginGrid.querySelectorAll('.pct-btn').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.margin,10) === state.margin);
+      });
+      render();
+    });
+  });
+
+  tagGrid.querySelectorAll('.tag-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.tag;
+      state.tag = (state.tag === val) ? null : val;
+      tagGrid.querySelectorAll('.tag-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tag === state.tag);
+      });
+    });
+  });
+
+  taxBtn.addEventListener('click', () => {
+    state.tax = !state.tax;
+    taxBtn.classList.toggle('active', state.tax);
+    render();
+  });
+
+  basePriceEl.addEventListener('input', () => { formatPriceInput(); render(); });
+
+  resetBtn.addEventListener('click', () => {
+    itemNameEl.value = '';
+    basePriceEl.value = '';
+    state = { margin: null, tax: false, tag: null };
+    marginGrid.querySelectorAll('.pct-btn').forEach(b => b.classList.remove('active'));
+    tagGrid.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
+    taxBtn.classList.remove('active');
+    render();
+  });
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1600);
+  }
+
+  function openDrawer(){
+    updateDrawerCounts();
+    drawerOverlay.classList.add('open');
+  }
+  function closeDrawer(){ drawerOverlay.classList.remove('open'); }
+  menuBtn.addEventListener('click', openDrawer);
+  lsMenuBtn.addEventListener('click', openDrawer);
+  drawerCloseBtn.addEventListener('click', closeDrawer);
+  drawerOverlay.addEventListener('click', (e) => { if (e.target === drawerOverlay) closeDrawer(); });
+
+  function updateDrawerCounts(){
+    const counts = { all: items.length, soliko:0, sauce:0, pemina:0, other:0 };
+    items.forEach(it => { counts[it.tag] = (counts[it.tag] || 0) + 1; });
+    Object.keys(counts).forEach(k => {
+      const el = document.getElementById('cnt-' + k);
+      if (el) el.textContent = formatPersianCount(counts[k]);
+    });
+  }
+
+  function openListScreen(filter){
+    currentFilter = filter;
+    drawerList.querySelectorAll('.drawer-item').forEach(d => d.classList.toggle('active', d.dataset.cat === filter));
+    updateListHeader();
+    renderList();
+    closeDrawer();
+    listScreen.classList.add('open');
+    listScreen.scrollTop = 0;
+  }
+  function closeListScreen(){ listScreen.classList.remove('open'); }
+
+  viewListBtn.addEventListener('click', () => openListScreen('all'));
+  lsCloseBtn.addEventListener('click', closeListScreen);
+
+  drawerList.querySelectorAll('.drawer-item').forEach(el => {
+    el.addEventListener('click', () => openListScreen(el.dataset.cat));
+  });
+
+  filterChip.addEventListener('click', () => {
+    currentFilter = 'all';
+    drawerList.querySelectorAll('.drawer-item').forEach(d => d.classList.toggle('active', d.dataset.cat === 'all'));
+    updateListHeader();
+    renderList();
+  });
+
+  searchInput.addEventListener('input', () => {
+    searchQuery = searchInput.value.trim();
+    renderList();
+  });
+
+  function updateListHeader(){
+    if (currentFilter === 'all'){
+      listTitle.textContent = 'همه کالاها';
+      filterChip.style.display = 'none';
+    } else {
+      listTitle.textContent = TAG_LABELS[currentFilter];
+      filterChipLabel.textContent = 'نمایش همه';
+      filterChip.style.display = 'inline-flex';
+      filterChip.style.background = 'var(--t-' + currentFilter + '-bg)';
+      filterChip.style.color = 'var(--t-' + currentFilter + ')';
+    }
+  }
+
+  function getFilteredItems(){
+    return items.filter(it => {
+      if (currentFilter !== 'all' && it.tag !== currentFilter) return false;
+      if (searchQuery && !it.name.toLowerCase().includes(searchQuery.toLowerCase())) return false;
+      return true;
+    });
+  }
+
+  function renderList(){
+    const filtered = getFilteredItems();
+    vlCount.textContent = formatPersianCount(items.length) + ' مورد';
+
+    if (!items.length){
+      listBody.innerHTML = '';
+      emptyState.innerHTML = 'هنوز کالایی ثبت نشده.<br>اولین قیمت را محاسبه و ثبت کنید.';
+      listBody.appendChild(emptyState);
+      itemCount.textContent = '۰ مورد';
+      listSum.style.display = 'none';
+      return;
+    }
+
+    if (!filtered.length){
+      listBody.innerHTML = '';
+      emptyState.innerHTML = 'نتیجه‌ای پیدا نشد.';
+      listBody.appendChild(emptyState);
+      itemCount.textContent = '۰ مورد';
+      listSum.style.display = 'none';
+      return;
+    }
+
+    itemCount.textContent = formatPersianCount(filtered.length) + ' مورد';
+    const sum = filtered.reduce((s, it) => s + it.final, 0);
+    listSum.style.display = 'block';
+    listSumVal.textContent = formatNumber(sum);
+
+    listBody.innerHTML = '';
+    filtered.slice().reverse().forEach(it => {
+      const row = document.createElement('div');
+      row.className = 'item-row';
+      const metaParts = [];
+      if (it.marginPct) metaParts.push('سود ' + formatPersianCount(it.marginPct) + '٪');
+      if (it.tax) metaParts.push('+ مالیات ۱۰٪');
+      if (!metaParts.length) metaParts.push('بدون سود/مالیات');
+      const tag = it.tag || 'other';
+      row.innerHTML =
+        '<div class="item-main">' +
+          '<div class="item-top">' +
+            '<span class="item-tag t-' + tag + '">' + TAG_LABELS[tag] + '</span>' +
+            '<p class="item-name">' + (it.name || 'بدون نام') + '</p>' +
+          '</div>' +
+          '<p class="item-meta">' + metaParts.join(' · ') + '</p>' +
+        '</div>' +
+        '<div class="item-price">' + formatNumber(it.final) + '</div>' +
+        '<button class="item-del" data-id="' + it.id + '" aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+      listBody.appendChild(row);
+    });
+
+    listBody.querySelectorAll('.item-del').forEach(btn => {
+      btn.addEventListener('click', () => deleteItem(btn.dataset.id));
+    });
+  }
+
+  async function loadItems(){
+    try{
+      const res = await window.storage.get(STORAGE_KEY, false);
+      if (res && res.value){
+        items = JSON.parse(res.value);
+        items.forEach(it => { if (!it.tag) it.tag = 'other'; });
+      }
+    } catch(e){
+      items = [];
+    }
+    renderList();
+  }
+
+  async function saveItems(){
+    try{
+      await window.storage.set(STORAGE_KEY, JSON.stringify(items), false);
+    } catch(e){}
+  }
+
+  addBtn.addEventListener('click', async () => {
+    const c = calc();
+    if (!c.base){
+      basePriceEl.focus();
+      return;
+    }
+    const entry = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+      name: itemNameEl.value.trim(),
+      base: c.base,
+      marginPct: c.marginPct,
+      tax: state.tax,
+      tag: state.tag || 'other',
+      final: c.final,
+      ts: Date.now()
+    };
+    items.push(entry);
+    renderList();
+    await saveItems();
+    showToast('به فهرست افزوده شد');
+  });
+
+  async function deleteItem(id){
+    items = items.filter(it => it.id !== id);
+    renderList();
+    await saveItems();
+  }
+
+  render();
+  loadItems();
+
+  // ── PWA: Service Worker ──
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  // ── PWA: Install Banner ──
+  let deferredPrompt = null;
+  const installBanner = document.getElementById('installBanner');
+  const btnInstall   = document.getElementById('btnInstall');
+  const btnDismiss   = document.getElementById('btnDismiss');
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    // Don't show if user already dismissed
+    if (!localStorage.getItem('pwa_dismissed')) {
+      setTimeout(() => installBanner.classList.add('show'), 1500);
+    }
+  });
+
+  btnInstall.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    installBanner.classList.remove('show');
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    if (outcome === 'accepted') showToast('اپ نصب شد ✓');
+  });
+
+  btnDismiss.addEventListener('click', () => {
+    installBanner.classList.remove('show');
+    localStorage.setItem('pwa_dismissed', '1');
+  });
+
+  window.addEventListener('appinstalled', () => {
+    installBanner.classList.remove('show');
+    deferredPrompt = null;
+  });
+})();
+</script>
+</body>
+</html>
